@@ -616,7 +616,7 @@ header .art .cursor{max-width:56px}
 <g class="plane" stroke="#181818" stroke-width="3.4"><path d="M305 35L389 9 350 88 337 56 317 68 321 47Z" stroke="white" stroke-width="12" fill="white"/><path d="M305 35L389 9 350 88 337 56 317 68 321 47Z" fill="#ffe555"/><path d="M321 47L389 9 337 56 317 68Z" fill="#ff91ce"/><path d="M337 56L328 51 317 68Z" fill="#181818"/></g></svg>
 <h2>Me joindre<svg viewBox="0 0 260 24" fill="none" aria-hidden="true"><path pathLength="1" d="M5 18Q92 0 254 9Q175 9 110 20" stroke="#ff91ce" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></h2>
 <p>Vous pouvez m’appeler ou m’envoyer le lien de votre site avec la question que vous vous posez.</p><a class="call" href="tel:+33762092945"><svg class="phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-3 2q2 4 6 6l2-3 5 2v4q0 3-5 2Q5 18 3 8q-1-5 2-5Z"/></svg>07 62 09 29 45</a><div class="links"><a href="mailto:evanropars63@gmail.com">evanropars63@gmail.com</a><a href="https://www.linkedin.com/in/evan-ropars-900147292/">LinkedIn ↗</a></div></div>
-<form id="brief"><svg class="mailSticker" viewBox="0 0 116 100" fill="none" stroke="#151515" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+<form id="brief" data-formspree-id="mzeggkzg"><svg class="mailSticker" viewBox="0 0 116 100" fill="none" stroke="#151515" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
 <rect x="10" y="21" width="96" height="67" rx="8" fill="#ff91ce" stroke="white" stroke-width="15"/>
 <rect x="10" y="21" width="96" height="67" rx="8" fill="#ff91ce"/>
 <path d="M14 84L54 50Q58 47 62 50L102 84" fill="#ffaddc"/>
@@ -625,8 +625,11 @@ header .art .cursor{max-width:56px}
 </svg><b>Votre message</b>
 <label>Votre besoin<select name="besoin"><option>Premier échange</option><option>Campagnes Google Ads</option><option>Balises Google et suivi des conversions</option><option>Tableaux de bord Looker Studio</option><option>Stratégie Facebook et Instagram</option><option>Automatisation SEO</option><option>Migration WordPress vers Shopify</option><option>Traitement des demandes clients</option><option>Autre projet</option><option>SEO et automatisation des réseaux sociaux</option><option>Gestion Google Ad Grants pour mon association</option></select></label>
 <label>Votre site ou votre organisation<input name="site" placeholder="exemple.fr" maxlength="120"></label>
+<div id="brief-reply" hidden><label>Votre adresse e-mail<input type="email" name="email" autocomplete="email" maxlength="254" disabled></label></div>
 <label>Votre objectif<textarea name="objectif" placeholder="Je voudrais recevoir plus de demandes de devis dans ma région…" maxlength="650" rows="3"></textarea></label>
-<button>Ouvrir ma messagerie</button><button type="button" id="copy">Copier le message</button>
+<div id="brief-antispam" hidden><input type="text" name="_gotcha" tabindex="-1" autocomplete="off" disabled></div>
+<button type="submit" id="brief-send">Ouvrir ma messagerie</button><button type="button" id="copy">Copier le message</button>
+<small id="brief-privacy" hidden>Envoi via <a href="https://formspree.io/legal/privacy-policy/">Formspree</a>. Votre adresse sert à répondre à votre demande.</small>
 <output aria-live="polite">Vous pourrez le relire avant l’envoi dans votre messagerie.</output>
 </form><div class="signature">© Evan Ropars · Lyon <a href="#haut">Retour en haut ↑</a></div></footer>
 
@@ -769,14 +772,73 @@ function openService(){
 addEventListener('hashchange',openService)
 openService()
 const email='evanropars63@gmail.com'
+const formId=brief.dataset.formspreeId.trim()
+const direct=/^[a-z0-9]{6,32}$/.test(formId)
+const sendButton=one('#brief-send')
+const contactStatus=brief.querySelector('output')
+const readyText=direct?'Vous recevrez une réponse à l’adresse indiquée.':'Vous pourrez le relire avant l’envoi dans votre messagerie.'
+let sending=false
+if(direct){
+ const reply=brief.elements.email
+ const objective=brief.elements.objectif
+ one('#brief-reply').hidden=false
+ one('#brief-privacy').hidden=false
+ reply.disabled=false
+ reply.required=true
+ objective.required=true
+ brief.elements._gotcha.disabled=false
+ sendButton.textContent='Envoyer mon message'
+ contactStatus.textContent=readyText
+}
 function message(){
  const {besoin,site,objectif}=Object.fromEntries(new FormData(brief))
  return ['Bonjour Evan,',besoin!=='Premier échange'&&besoin!=='Autre projet'&&'Je vous écris au sujet de la prestation « '+besoin+' ».',site.trim(),objectif.trim()||'Quand seriez-vous disponible pour un premier échange ?', 'Merci, à bientôt !'].filter(Boolean).join('\n\n')
 }
-brief.onsubmit=e=>{
+brief.onsubmit=async e=>{
  e.preventDefault()
- one('output').textContent='Terminez l’envoi dans votre messagerie. Si elle ne s’ouvre pas, copiez le message et écrivez à '+email+'.'
- location.href='mailto:'+email+'?subject='+encodeURIComponent(brief.elements.besoin.value+' – Projet freelance')+'&body='+encodeURIComponent(message())
+ if(sending)return
+ const subject=brief.elements.besoin.value+' – Projet freelance'
+ if(!direct){
+  contactStatus.textContent='Terminez l’envoi dans votre messagerie. Si elle ne s’ouvre pas, copiez le message et écrivez à '+email+'.'
+  location.href='mailto:'+email+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(message())
+  return
+ }
+ const objective=brief.elements.objectif
+ if(!objective.value.trim()){
+  contactStatus.textContent='Décrivez votre objectif avant d’envoyer le message.'
+  objective.focus()
+  return
+ }
+ const data=new FormData(brief)
+ data.set('subject',subject)
+ data.set('message',String(data.get('objectif')).trim())
+ data.delete('objectif')
+ sending=true
+ sendButton.disabled=true
+ sendButton.textContent='Envoi en cours…'
+ contactStatus.textContent='Envoi en cours…'
+ brief.setAttribute('aria-busy','true')
+ const controller=new AbortController()
+ const timeout=setTimeout(()=>controller.abort(),12000)
+ try{
+  const result=await fetch('https://formspree.io/f/'+formId,{
+   method:'POST',headers:{Accept:'application/json'},body:data,signal:controller.signal
+  })
+  if(!result.ok)throw new Error('Submission rejected')
+  // Only clear the fields if no new text was entered during the request.
+  const sent=Object.fromEntries(data)
+  if(brief.elements.email.value===sent.email&&brief.elements.besoin.value===sent.besoin&&
+     brief.elements.site.value===sent.site&&objective.value.trim()===sent.message)brief.reset()
+  contactStatus.textContent='Message envoyé. Merci, à bientôt !'
+ }catch{
+  contactStatus.textContent='L’envoi n’a pas pu être confirmé. Réessayez ou utilisez l’adresse e-mail indiquée à côté du formulaire.'
+ }finally{
+  clearTimeout(timeout)
+  sending=false
+  sendButton.disabled=false
+  sendButton.textContent='Envoyer mon message'
+  brief.removeAttribute('aria-busy')
+ }
 }
 one('#copy').onclick=async()=>{
  try{
@@ -827,7 +889,7 @@ menu.addEventListener('click',()=>{
  menu.textContent=open?'×':'☰'
  menu.setAttribute('aria-label',open?'Fermer le menu':'Ouvrir le menu')
 })
-brief.addEventListener('input',()=>one('output').textContent='Vous pourrez le relire avant l’envoi dans votre messagerie.')
+brief.addEventListener('input',()=>{if(!sending)contactStatus.textContent=readyText})
 
 const reading=one('#reading')
 function storyPosition(){
