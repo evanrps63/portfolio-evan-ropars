@@ -1,3 +1,75 @@
+
+<style id="mobile-refinements">
+@media (max-width: 690px) {
+body { font-size: 16px; overflow-x: clip; }
+main { width: auto; margin: 0 20px; }
+header, #contact { margin: 8px; border-radius: 20px; }
+header { padding: 0; }
+nav { top: 24px; width: calc(100% - 48px); padding: 0 0 10px; gap: 8px; flex-wrap: nowrap; }
+nav .brand { font-size: 22px; white-space: nowrap; }
+nav .contact { padding: 8px 4px; font-size: 14px; }
+#menu { min-width: 44px; min-height: 44px; padding: 0; text-align: center; color: white; }
+nav.expanded { width: calc(100% - 32px); top: 16px; flex-wrap: wrap; padding: 8px 12px 14px; }
+nav.expanded a:not(.brand,.contact) { padding: 10px 4px; min-height: 44px; }
+header .intro { margin: 0; padding: 126px 16px 98px; }
+header .status { font-size: 13px; }
+header h1 { font-size: clamp(42px, 12vw, 78px); line-height: .98; margin: 20px 0 24px; }
+header .intro p { width: 100%; max-width: 36ch; font-size: 16px; line-height: 1.48; margin: 0 auto 22px; }
+header .actions { display: flex; flex-direction: row; flex-wrap: wrap; gap: 12px 20px; }
+header .actions a { min-height: 44px; display: inline-flex; align-items: center; font-size: 15px; }
+header .actions a.call { padding: 12px 18px; }
+header .art .ads { top: 72px; left: 8%; width: 36px; }
+header .art .chart { top: 72px; right: 8%; width: 42px; }
+header .art .cursor { bottom: 20px; left: 12%; width: 32px; }
+header .art .smile { bottom: 14px; right: 10%; width: 48px; }
+main > section { padding: 38px 0; }
+main h2 { font-size: clamp(34px, 9.5vw, 56px); margin-bottom: 22px; }
+#cas .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+#cas .grid button { min-width: 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+#cas .grid .cover { width: 100%; aspect-ratio: 1.5; border-radius: 9px; }
+#cas .grid .cover strong { font-size: clamp(14px, 4.2vw, 25px); }
+#cas .grid .mat strong { font-size: clamp(14px, 4.5vw, 25px); }
+#cas .grid .ven strong { font-size: clamp(12px, 3.5vw, 23px); }
+#cas .grid .grants strong { font-size: clamp(11px, 3vw, 18px); padding: .5em .6em; gap: .3em; }
+#cas .grid b { font-size: 19px; line-height: 1.2; margin: 10px 0 5px; }
+#cas .grid b:after { float: none; margin-left: 5px; font-size: 15px; }
+#cas #preuve { margin-top: 30px; padding-top: 24px; gap: 16px; }
+.commentary h3 { font-size: clamp(26px, 7vw, 38px); }
+.commentary p, .scope p, #methode .terms p, #moi p { font-size: 16px; line-height: 1.55; }
+#preuve #graph { padding: 14px 10px; min-width: 0; }
+#graph .metrics { gap: 12px; justify-content: space-between; margin: 15px 0; }
+#graph .metrics div { font-size: clamp(25px, 7.5vw, 40px); }
+#graph .metrics small { font-size: 12px; letter-spacing: 0; }
+#graph .plot { height: 155px; margin: 22px 24px 36px 22px; font-size: 10px; }
+#graph .filters button, #graph .periods button { min-height: 38px; padding: 6px 9px; font-size: 12px; }
+#graph .months { font-size: 9px; }
+#graph .source { font-size: 12px; line-height: 1.45; }
+#graph .insight { font-size: 14px; line-height: 1.45; min-height: 0; }
+.service summary { min-height: 52px; font-size: 18px; line-height: 1.25; gap: 12px; }
+.service summary .glyph { width: 24px; height: 24px; }
+.service .answer { margin: 0 0 18px; }
+.ask a, .graphLink { min-height: 44px; display: inline-flex; align-items: center; }
+#methode { display: block; }
+#moi .journey { gap: 26px; }
+blockquote { font-size: 24px; padding-left: 15px; }
+#contact { padding: 28px 18px 22px; gap: 32px; grid-template-columns: minmax(0, 1fr); }
+#contact h2 { font-size: 42px; }
+#contact p { font-size: 16px; }
+#contact .links { flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
+#brief { padding: 20px 14px; }
+#brief input, #brief select, #brief textarea { font-size: 16px; min-width: 0; }
+#brief button { min-height: 44px; }
+.mailSticker { width: 58px; right: 4px; top: -20px; }
+#contact .signature { flex-wrap: wrap; }
+dialog { width: calc(100% - 24px); max-width: none; max-height: 88dvh; padding: 18px; overflow-y: auto; overscroll-behavior: contain; }
+dialog h2 { font-size: 30px; padding-right: 36px; }
+dialog .cover { aspect-ratio: 2.4; }
+dialog section { padding: 12px 0; }
+dialog .endcase { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; }
+}
+@media (max-width: 360px) { main { margin: 0 14px; } #cas .grid { gap: 20px 8px; } #cas .grid b { font-size: 17px; } header h1 { font-size: 12vw; } nav .brand { font-size: 19px; } }
+@media (hover: none) and (pointer: coarse) { .grid button:hover .cover { transform: none; box-shadow: none; } .grid button:hover strong { scale: 1; } header .art svg:not(.ink) { cursor: default; } }
+</style>
 <!doctype html>
 <html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Evan Ropars — Freelance Google Ads, Meta Ads, SEO et analytics à Lyon</title>
